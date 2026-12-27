@@ -1,7 +1,7 @@
 name: Recipe Hub
 slug: recipe_hub
 description: Self-hosted recipe hub API (TheMealDB, optional Mealie/Tandoor, and user-initiated JSON-LD URL import) with random picker, ingredient scaling, and persistent favorites.
-version: "1.1.0"
+version: "1.1.1"
 url: https://github.com/dobo290/ha-recipe-hub
 arch:
   - aarch64

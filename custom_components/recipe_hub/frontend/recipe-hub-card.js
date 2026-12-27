@@ -14,7 +14,7 @@
 
 (() => {
   const CARD_TAG = 'recipe-hub-card';
-  const VERSION = '1.1.0';
+  const VERSION = '1.1.1';
 
   const DIFF_LABELS = { 1: 'Einfach', 2: 'Normal', 3: 'Pfiffig' };
   const UNICODE_FRACS = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
