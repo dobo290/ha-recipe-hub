@@ -1,0 +1,21 @@
+name: Recipe Hub
+slug: recipe_hub
+description: Durchsuchbare Rezepte-API (Chefkoch, WMF, Emmi kocht einfach, Gaumenfreundin) mit Zufallsrezept, Portionsrechner-Parsing und persistenten Favoriten.
+version: "1.0.3"
+url: https://github.com/dobo290/ha-recipe-hub
+arch:
+  - aarch64
+  - amd64
+  - armv7
+  - armhf
+init: false
+startup: services
+boot: auto
+ports:
+  8775/tcp: 8775
+ports_description:
+  8775/tcp: Recipe Hub HTTP API
+options:
+  port: 8775
+schema:
+  port: int

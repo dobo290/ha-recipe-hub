@@ -1,0 +1,14 @@
+[Unit]
+Description=Recipe Hub API (Chefkoch, WMF, Emmi, Gaumenfreundin)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/bin/recipe-hub.py
+Restart=always
+RestartSec=5
+StateDirectory=recipe-hub
+
+[Install]
+WantedBy=multi-user.target
