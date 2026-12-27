@@ -1,5 +1,5 @@
 [Unit]
-Description=Recipe Hub API (Chefkoch, WMF, Emmi, Gaumenfreundin)
+Description=Recipe Hub API (TheMealDB, Mealie, Tandoor, JSON-LD URL import)
 After=network-online.target
 Wants=network-online.target
 

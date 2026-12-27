@@ -1,5 +1,5 @@
 {
-  "name": "Recipe Hub Card",
-  "filename": "recipe-hub-card.js",
-  "render_readme": true
+  "name": "Recipe Hub",
+  "render_readme": true,
+  "homeassistant": "2024.12.0"
 }

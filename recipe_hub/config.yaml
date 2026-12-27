@@ -1,7 +1,7 @@
 name: Recipe Hub
 slug: recipe_hub
-description: Durchsuchbare Rezepte-API (Chefkoch, WMF, Emmi kocht einfach, Gaumenfreundin) mit Zufallsrezept, Portionsrechner-Parsing und persistenten Favoriten.
-version: "1.0.3"
+description: Self-hosted recipe hub API (TheMealDB, optional Mealie/Tandoor, and user-initiated JSON-LD URL import) with random picker, ingredient scaling, and persistent favorites.
+version: "1.1.0"
 url: https://github.com/dobo290/ha-recipe-hub
 arch:
   - aarch64
@@ -17,5 +17,13 @@ ports_description:
   8775/tcp: Recipe Hub HTTP API
 options:
   port: 8775
+  mealie_url: ""
+  mealie_token: ""
+  tandoor_url: ""
+  tandoor_token: ""
 schema:
   port: int
+  mealie_url: str?
+  mealie_token: password?
+  tandoor_url: str?
+  tandoor_token: password?

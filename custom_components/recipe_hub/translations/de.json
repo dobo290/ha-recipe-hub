@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Recipe Hub",
+        "description": "TheMealDB und der JSON-LD-URL-Import funktionieren sofort. Optional kannst du eine eigene Mealie- oder Tandoor-Instanz verbinden.",
+        "data": {
+          "mealie_url": "Mealie-URL (optional)",
+          "mealie_token": "Mealie API-Token (optional)",
+          "tandoor_url": "Tandoor-URL (optional)",
+          "tandoor_token": "Tandoor API-Token (optional)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Recipe Hub ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Recipe Hub Optionen",
+        "data": {
+          "mealie_url": "Mealie-URL (optional)",
+          "mealie_token": "Mealie API-Token (optional)",
+          "tandoor_url": "Tandoor-URL (optional)",
+          "tandoor_token": "Tandoor API-Token (optional)"
+        }
+      }
+    }
+  }
+}

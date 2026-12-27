@@ -1,62 +1,48 @@
-# Recipe Hub für Home Assistant
+# Recipe Hub for Home Assistant
 
-Durchsuchbare Rezepte-Datenbank als **Home Assistant Add-on** (HAOS / Supervised), **Standalone-systemd-Dienst** (HA Container) und **Lovelace-Frontend-Karte** (`custom:recipe-hub-card`) im dunklen *Glass-Aurora*-Design.
+[![Validate](https://github.com/dobo290/ha-recipe-hub/actions/workflows/validate.yml/badge.svg)](https://github.com/dobo290/ha-recipe-hub/actions/workflows/validate.yml)
+[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+
+Searchable **Recipe Hub** for Home Assistant — installs cleanly as a **HACS Integration** (works on HAOS, Supervised, and HA Container with **zero extra ports or reverse-proxy config**!), OR as a **Home Assistant Add-on**.
+
+Uses **only open, legal, self-hosted & public-safe recipe sources**:
+
+- **TheMealDB** — official free public JSON API (works out of the box)
+- **Mealie** — optional self-hosted connector (`URL` + `API Token`)
+- **Tandoor** — optional self-hosted connector (`URL` + `API Token`)
+- **JSON-LD URL Import** — paste any public recipe URL (`schema.org/Recipe`) into the search bar to load & scale it on demand (with SSRF protection blocking private/local networks)
+- **Persistent Favorites** — saved directly in Home Assistant storage (`.storage/recipe_hub_favorites`)
 
 ## Features
 
-- **Parallele Suche über 4 deutsche Quellen:** Chefkoch, WMF (Sitemap-Index), Emmi kocht einfach & Gaumenfreundin
-- **Sofortanzeige:** Erstes Suchergebnis öffnet sich direkt mit Hero-Foto, Bewertung, Zeit & kcal
-- **Zufallsrezept (`🎲 Zufall`):** Filtert nach aktiver Quelle (inkl. `★ Favoriten`)
-- **Portionsrechner:** Skaliert Mengen, Bereiche (`10–12`), Dezimalwerte und Brüche (`½`, `1/2`, `1 ½`) live
-- **Koch-Checkliste:** Zutaten lassen sich beim Kochen direkt abhaken
-- **Persistente Favoriten:** Lokal gespeichert (`/data/favorites.json` im Add-on bzw. `/var/lib/recipe-hub/favorites.json`)
-- **Null externe Abhängigkeiten:** Reine Python-3-Standardbibliothek + Vanilla Web Component
+- **Instant search** with clear `×` button and immediate full-recipe display
+- **Random recipe picker (`🎲 Zufall`)** respecting active source filter (including `★ Favoriten`)
+- **Live portion scaler** supporting decimals (`1,5`), fractions (`½`, `1/2`, `1 ½`), and ranges (`10–12 → 20–24`)
+- **Interactive ingredient checklist** for cooking on wall tablets / iPads
+- **Zero external Python dependencies** & **auto-registered Lovelace card** (`custom:recipe-hub-card`)
+- **Authenticated HA HTTP API** (`/api/recipe_hub/*`, `requires_auth = True`) — works seamlessly over LAN, HTTPS, reverse proxy, and Nabu Casa
 
-## Installation
+## Installation via HACS (Recommended)
 
-### 1. Als Home Assistant Add-on (HAOS / Supervised)
-
-1. In Home Assistant öffnen: **Einstellungen → Add-ons → Add-on-Store → ⋮ → Repositories**
-2. Repository-URL hinzufügen: `https://github.com/dobo290/ha-recipe-hub`
-3. Add-on **Recipe Hub** installieren und starten (Port `8775`).
-
-### 2. Standalone / HA Container (systemd)
-
-```bash
-cp recipe_hub/recipe-hub.py /usr/local/bin/recipe-hub.py
-cp standalone/recipe-hub.service /etc/systemd/system/recipe-hub.service
-systemctl daemon-reload && systemctl enable --now recipe-hub.service
-```
-
-Bei Zugriff über **HTTPS** (z. B. Caddy) sollte `/recipes-api/*` als Same-Origin-Proxy auf `127.0.0.1:8775` weitergeleitet werden, um Mixed Content zu vermeiden:
-
-```caddyfile
-handle_path /recipes-api/* {
-    reverse_proxy 127.0.0.1:8775
-}
-```
-
-### 3. Lovelace-Karte einbinden
-
-- Über **HACS** als Custom Repository (`Dashboard`) hinzufügen **oder** `dist/recipe-hub-card.js` nach `/config/www/` kopieren und als Modul `/local/recipe-hub-card.js` registrieren.
-- Danach als eigene Panel-View anlegen:
+1. Open **HACS → Integrations → ⋮ → Custom repositories**.
+2. Add `https://github.com/dobo290/ha-recipe-hub` with category **Integration**.
+3. Install **Recipe Hub** and restart Home Assistant.
+4. Go to **Settings → Devices & Services → Add Integration → Recipe Hub** (optionally enter Mealie/Tandoor credentials).
+5. Add a panel view to your dashboard:
 
 ```yaml
 type: panel
-title: Rezepte
-path: rezepte
+title: Recipes
+path: recipes
 icon: mdi:book-open-variant
 cards:
   - type: custom:recipe-hub-card
-    # Optional:
-    # api_url: /recipes-api
-    # default_query: ""
 ```
 
-## Hinweis zu APIs & Urheberrecht
+## Alternative: Home Assistant Add-on (HAOS / Supervised)
 
-Dieses Projekt ist für den **privaten Eigengebrauch (Self-Hosting)** gedacht. Rezepte, Texte und Bilder stammen von den jeweiligen Quellseiten (`chefkoch.de`, `wmf.com`, `emmikochteinfach.de`, `gaumenfreundin.de`) und bleiben vollständig Eigentum der jeweiligen Anbieter/Autor:innen. Für eine öffentliche Aufnahme in offizielle Marktplätze sind Nutzungsbedingungen und Urheberrecht der angebundenen Quellen gesondert zu prüfen.
+Add `https://github.com/dobo290/ha-recipe-hub` under **Settings → Add-ons → Add-on Store → ⋮ → Repositories** and install **Recipe Hub**. Configure `api_url` on the card if using the standalone add-on or systemd service.
 
-## Lizenz
+## License
 
-MIT – siehe [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).

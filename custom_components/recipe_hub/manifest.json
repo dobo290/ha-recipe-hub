@@ -1,0 +1,13 @@
+{
+  "domain": "recipe_hub",
+  "name": "Recipe Hub",
+  "codeowners": ["@dobo290"],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "documentation": "https://github.com/dobo290/ha-recipe-hub",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/dobo290/ha-recipe-hub/issues",
+  "requirements": [],
+  "version": "1.1.0"
+}
