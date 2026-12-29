@@ -1,7 +1,7 @@
 """Constants for Recipe Hub."""
 
 DOMAIN = "recipe_hub"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 STORAGE_VERSION = 1
 STORAGE_KEY = "recipe_hub_favorites"
 

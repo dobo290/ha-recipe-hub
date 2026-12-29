@@ -7,6 +7,11 @@ from typing import Any
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .const import (
     CONF_MEALIE_TOKEN,
@@ -17,6 +22,9 @@ from .const import (
 )
 
 
+_PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+
+
 def _schema(defaults: dict[str, Any]) -> vol.Schema:
     return vol.Schema(
         {
@@ -25,13 +33,13 @@ def _schema(defaults: dict[str, Any]) -> vol.Schema:
             ): str,
             vol.Optional(
                 CONF_MEALIE_TOKEN, default=defaults.get(CONF_MEALIE_TOKEN, "")
-            ): str,
+            ): _PASSWORD_SELECTOR,
             vol.Optional(
                 CONF_TANDOOR_URL, default=defaults.get(CONF_TANDOOR_URL, "")
             ): str,
             vol.Optional(
                 CONF_TANDOOR_TOKEN, default=defaults.get(CONF_TANDOOR_TOKEN, "")
-            ): str,
+            ): _PASSWORD_SELECTOR,
         }
     )
 

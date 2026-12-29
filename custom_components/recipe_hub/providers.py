@@ -16,6 +16,9 @@ import aiohttp
 
 UA = "HomeAssistant-RecipeHub/1.1"
 MEALDB_BASE = "https://www.themealdb.com/api/json/v1/1"
+MAX_REDIRECTS = 5
+REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
+MEALIE_SLUG_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 
 UNIT_WORDS = (
     r"kg|mg|g|ml|cl|dl|l|EL|TL|Esslöffel|Teelöffel|Msp\.?|Messerspitze|Prise[n]?|"
@@ -148,6 +151,8 @@ def _is_safe_public_url(url: str) -> bool:
         return False
     try:
         ip = ipaddress.ip_address(host)
+        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+            ip = ip.ipv4_mapped
         return ip.is_global
     except ValueError:
         pass
@@ -155,6 +160,8 @@ def _is_safe_public_url(url: str) -> bool:
         infos = socket.getaddrinfo(host, None)
         for info in infos:
             ip = ipaddress.ip_address(info[4][0])
+            if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+                ip = ip.ipv4_mapped
             if not ip.is_global:
                 return False
         return bool(infos)
@@ -377,13 +384,16 @@ class RecipeProviders:
         if source == "mealie":
             if not self._mealie_url:
                 raise ValueError("Mealie is not configured")
+            if not MEALIE_SLUG_RE.match(rid):
+                raise ValueError("Invalid Mealie recipe ID")
             hdrs = (
                 {"Authorization": f"Bearer {self._mealie_token}"}
                 if self._mealie_token
                 else {}
             )
             r = await self._get_json(
-                f"{self._mealie_url}/api/recipes/{urllib.parse.quote(rid)}", hdrs
+                f"{self._mealie_url}/api/recipes/{urllib.parse.quote(rid, safe='')}",
+                hdrs,
             )
             items = []
             for ing in r.get("recipeIngredient") or []:
@@ -408,7 +418,7 @@ class RecipeProviders:
                 "title": r.get("name", ""),
                 "subtitle": r.get("description", ""),
                 "image": img,
-                "url": f"{self._mealie_url}/g/home/r/{r.get('slug') or rid}",
+                "url": f"{self._mealie_url}/g/home/r/{urllib.parse.quote(str(r.get('slug') or rid), safe='')}",
                 "servings": int(r.get("recipeYield") or 4)
                 if str(r.get("recipeYield") or "").isdigit()
                 else 4,
@@ -481,18 +491,34 @@ class RecipeProviders:
         raise ValueError(f"Unknown source: {source}")
 
     async def import_url(self, url: str) -> dict[str, Any]:
-        if not await asyncio.to_thread(_is_safe_public_url, url):
-            raise ValueError("URL must be a public http(s) address")
-        async with self._session.get(
-            url,
-            headers={"User-Agent": UA},
-            timeout=aiohttp.ClientTimeout(total=12),
-            allow_redirects=True,
-        ) as resp:
-            resp.raise_for_status()
-            if not await asyncio.to_thread(_is_safe_public_url, str(resp.url)):
-                raise ValueError("Redirected to non-public address")
-            raw = await resp.read()
+        current_url = url
+        raw = b""
+        for hop in range(MAX_REDIRECTS + 1):
+            if not await asyncio.to_thread(_is_safe_public_url, current_url):
+                msg = (
+                    "URL must be a public http(s) address"
+                    if hop == 0
+                    else "Redirected to non-public address"
+                )
+                raise ValueError(msg)
+            async with self._session.get(
+                current_url,
+                headers={"User-Agent": UA},
+                timeout=aiohttp.ClientTimeout(total=12),
+                allow_redirects=False,
+            ) as resp:
+                if resp.status in REDIRECT_STATUSES:
+                    location = resp.headers.get("Location")
+                    if not location:
+                        raise ValueError("Redirect response missing Location header")
+                    current_url = urllib.parse.urljoin(current_url, location)
+                    continue
+                resp.raise_for_status()
+                raw = await resp.read()
+                break
+        else:
+            raise ValueError("Too many redirects")
+        final_url = current_url
         page_html = raw[:2_000_000].decode("utf-8", "ignore")
         rec = extract_jsonld_recipe(page_html)
         if not rec:
@@ -513,15 +539,15 @@ class RecipeProviders:
         total = parse_iso_duration_min(rec.get("totalTime")) or (
             (prep or 0) + (cook or 0) or None
         )
-        host = urllib.parse.urlparse(url).hostname or "Web"
+        host = urllib.parse.urlparse(final_url).hostname or "Web"
         return {
             "source": "url",
             "sourceLabel": host.replace("www.", ""),
-            "id": url,
+            "id": final_url,
             "title": strip_tags(rec.get("name", "")),
             "subtitle": strip_tags(rec.get("description", ""))[:180],
             "image": normalize_image(rec.get("image")),
-            "url": url,
+            "url": final_url,
             "servings": serv,
             "prepTime": prep,
             "cookTime": cook,

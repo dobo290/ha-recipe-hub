@@ -14,7 +14,7 @@
 
 (() => {
   const CARD_TAG = 'recipe-hub-card';
-  const VERSION = '1.1.1';
+  const VERSION = '1.1.2';
 
   const DIFF_LABELS = { 1: 'Einfach', 2: 'Normal', 3: 'Pfiffig' };
   const UNICODE_FRACS = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
@@ -24,7 +24,18 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeUrl(v) {
+    if (!v) return '';
+    try {
+      const u = new URL(String(v).trim());
+      return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '';
+    } catch (_err) {
+      return '';
+    }
   }
 
   function parseQty(tok) {
@@ -474,7 +485,7 @@
         const isSel = this._selected && this._selected.source === item.source && String(this._selected.id) === String(item.id);
         const thumb = item.image ? `<img class="r-thumb" src="${esc(item.image)}" loading="lazy" alt=""/>` : `<div class="r-thumb">🍽️</div>`;
         const meta = [`<span class="src-badge ${esc(item.source)}">${esc(item.sourceLabel)}</span>`];
-        if (item.rating) meta.push(`<span>⭐ ${String(item.rating).replace('.', ',')}</span>`);
+        if (item.rating) meta.push(`<span>⭐ ${esc(String(item.rating).replace('.', ','))}</span>`);
         if (item.totalTime) meta.push(`<span>⏱ ${esc(fmtTime(item.totalTime))}</span>`);
         return `<div class="r-card ${isSel ? 'sel' : ''}" data-idx="${idx}" role="button">${thumb}<div class="r-info"><div class="r-title">${esc(item.title)}</div><div class="r-meta">${meta.join('')}</div></div></div>`;
       }).join('');
@@ -499,14 +510,15 @@
         return;
       }
       if (d.error) {
-        box.innerHTML = `<div class="empty"><div style="font-size:16px;font-weight:700">${esc(d.title)}</div><div style="color:#fca5a5">${esc(d.error)}</div>${d.url ? `<a class="act-btn" href="${esc(d.url)}" target="_blank" rel="noopener">Quelle öffnen ↗</a>` : ''}</div>`;
+        const errUrl = safeUrl(d.url);
+        box.innerHTML = `<div class="empty"><div style="font-size:16px;font-weight:700">${esc(d.title)}</div><div style="color:#fca5a5">${esc(d.error)}</div>${errUrl ? `<a class="act-btn" href="${esc(errUrl)}" target="_blank" rel="noopener noreferrer">Quelle öffnen ↗</a>` : ''}</div>`;
         return;
       }
       const baseServ = d.servings || 4;
       const factor = this._servings / baseServ;
       const saved = this._isFav(d.source, d.id);
       const stats = [`<span class="src-badge ${esc(d.source)}" style="font-size:11.5px;padding:4px 9px">${esc(d.sourceLabel)}</span>`];
-      if (d.rating) stats.push(`<span class="stat-pill">⭐ ${String(d.rating).replace('.', ',')}</span>`);
+      if (d.rating) stats.push(`<span class="stat-pill">⭐ ${esc(String(d.rating).replace('.', ','))}</span>`);
       if (d.totalTime) stats.push(`<span class="stat-pill">⏱ ${esc(fmtTime(d.totalTime))}</span>`);
       if (d.difficulty && DIFF_LABELS[d.difficulty]) stats.push(`<span class="stat-pill">${esc(DIFF_LABELS[d.difficulty])}</span>`);
 
@@ -544,7 +556,7 @@
           ${stats.join('')}
           <div class="d-actions">
             <button type="button" class="act-btn ${saved ? 'fav-on' : ''}" data-fav="1">${saved ? '★ Gespeichert' : '☆ Merken'}</button>
-            ${d.url ? `<a class="act-btn" href="${esc(d.url)}" target="_blank" rel="noopener">Quelle ↗</a>` : ''}
+            ${safeUrl(d.url) ? `<a class="act-btn" href="${esc(safeUrl(d.url))}" target="_blank" rel="noopener noreferrer">Quelle ↗</a>` : ''}
           </div>
         </div>
         <div class="d-body">

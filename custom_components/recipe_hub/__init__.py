@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,33 @@ from homeassistant.helpers.storage import Store
 
 from .const import CARD_JS_URL, DOMAIN, STATIC_URL_PATH, STORAGE_KEY, STORAGE_VERSION
 from .providers import RecipeProviders
+
+
+def _coerce_number(val: Any) -> int | float | None:
+    if val is None or isinstance(val, bool):
+        return None
+    if isinstance(val, (int, float)):
+        num = float(val)
+    elif isinstance(val, str):
+        s = val.strip().replace(",", ".")
+        if not s:
+            return None
+        try:
+            num = float(s)
+        except ValueError:
+            return None
+    else:
+        return None
+    if not math.isfinite(num):
+        return None
+    return int(num) if num.is_integer() else num
+
+
+def _coerce_votes(val: Any) -> int:
+    num = _coerce_number(val)
+    if num is None or num < 0:
+        return 0
+    return int(num)
 
 
 def _get_providers(hass: HomeAssistant) -> RecipeProviders:
@@ -139,7 +167,11 @@ class _FavoritesView(HomeAssistantView):
             item = await request.json()
         except Exception:
             return self.json({"error": "Invalid JSON"}, status_code=400)
-        key = (item.get("source"), str(item.get("id", "")))
+        if not isinstance(item, dict):
+            return self.json({"error": "Invalid JSON object"}, status_code=400)
+        source = str(item.get("source") or "").strip()[:64]
+        rid = str(item.get("id") or "").strip()[:200]
+        key = (source, rid)
         if not key[0] or not key[1]:
             return self.json({"error": "Missing source/id"}, status_code=400)
 
@@ -152,19 +184,22 @@ class _FavoritesView(HomeAssistantView):
             favs.pop(idx)
             saved = False
         else:
+            total_time = _coerce_number(item.get("totalTime"))
+            if total_time is not None and total_time < 0:
+                total_time = None
             favs.insert(
                 0,
                 {
-                    "source": item.get("source"),
-                    "sourceLabel": item.get("sourceLabel") or item.get("source"),
-                    "id": str(item.get("id")),
+                    "source": source,
+                    "sourceLabel": str(item.get("sourceLabel") or source)[:64],
+                    "id": rid,
                     "title": str(item.get("title", ""))[:160],
                     "subtitle": str(item.get("subtitle", ""))[:180],
                     "image": str(item.get("image", ""))[:400],
                     "url": str(item.get("url", ""))[:400],
-                    "totalTime": item.get("totalTime"),
-                    "rating": item.get("rating"),
-                    "votes": item.get("votes", 0),
+                    "totalTime": total_time,
+                    "rating": _coerce_number(item.get("rating")),
+                    "votes": _coerce_votes(item.get("votes", 0)),
                 },
             )
             saved = True
