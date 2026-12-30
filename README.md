@@ -1,9 +1,12 @@
 # Recipe Hub for Home Assistant
 
 [![Validate](https://github.com/dobo290/ha-recipe-hub/actions/workflows/validate.yml/badge.svg)](https://github.com/dobo290/ha-recipe-hub/actions/workflows/validate.yml)
-[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/default)
+[![Release](https://img.shields.io/github/v/release/dobo290/ha-recipe-hub)](https://github.com/dobo290/ha-recipe-hub/releases/latest)
 
-Searchable **Recipe Hub** for Home Assistant — installs cleanly as a **HACS Integration** (works on HAOS, Supervised, and HA Container with **zero extra ports or reverse-proxy config**!), OR as a **Home Assistant Add-on**.
+Searchable **Recipe Hub** for Home Assistant — available in the **official HACS default catalog** (works on HAOS, Supervised, and HA Container with **zero extra ports or reverse-proxy config**!), OR as a **Home Assistant Add-on**.
+
+![Recipe Hub Screenshot](docs/screenshot.png)
 
 Uses **only open, legal, self-hosted & public-safe recipe sources**:
 
@@ -24,9 +27,11 @@ Uses **only open, legal, self-hosted & public-safe recipe sources**:
 
 ## Installation via HACS (Recommended)
 
-1. Open **HACS → Integrations → ⋮ → Custom repositories**.
-2. Add `https://github.com/dobo290/ha-recipe-hub` with category **Integration**.
-3. Install **Recipe Hub** and restart Home Assistant.
+**Recipe Hub** is included in the default HACS repository catalog:
+
+1. Open **HACS → Integrations** (or **Marketplace**).
+2. Search for **Recipe Hub** and click **Download**.
+3. Restart Home Assistant.
 4. Go to **Settings → Devices & Services → Add Integration → Recipe Hub** (optionally enter Mealie/Tandoor credentials).
 5. Add a panel view to your dashboard:
 
