@@ -6,7 +6,7 @@
 
 Searchable **Recipe Hub** for Home Assistant — available in the **official HACS default catalog** (works on HAOS, Supervised, and HA Container with **zero extra ports or reverse-proxy config**!), OR as a **Home Assistant Add-on**.
 
-![Recipe Hub Screenshot](docs/screenshot.png)
+![Recipe Hub Screenshot](https://raw.githubusercontent.com/dobo290/ha-recipe-hub/main/docs/screenshot.png)
 
 Uses **only open, legal, self-hosted & public-safe recipe sources**:
 
